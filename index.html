@@ -1,0 +1,632 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eightfold Echo</title>
+  <style>
+    :root {
+      --ink: #171717;
+      --muted: #6d675f;
+      --line: rgba(23, 23, 23, .13);
+      --paper: #f7efe4;
+      --red: #b43a32;
+      --green: #3b6b56;
+      --shadow: 0 18px 55px rgba(32, 25, 16, .16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at 16% 8%, rgba(180, 58, 50, .13), transparent 24rem),
+        radial-gradient(circle at 84% 28%, rgba(53, 95, 141, .14), transparent 26rem),
+        linear-gradient(135deg, #f8f0e5 0%, #f1e8dc 54%, #e9e3da 100%);
+    }
+
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .shell {
+      width: min(1220px, calc(100% - 32px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 30px 0 42px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 22px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .seal {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      color: #fff8eb;
+      background: var(--red);
+      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .14);
+      font-weight: 900;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #514b43;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 999px;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 22px;
+      min-height: 690px;
+    }
+
+    .library, .desk {
+      border: 1px solid var(--line);
+      background: rgba(255, 250, 242, .84);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .library {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .panel-head {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .count {
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+    }
+
+    .authors { overflow: auto; }
+
+    .author-btn {
+      width: 100%;
+      min-height: 78px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 13px 16px;
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      color: var(--ink);
+    }
+
+    .author-btn:hover, .author-btn:focus-visible {
+      background: rgba(180, 58, 50, .07);
+      outline: 0;
+    }
+
+    .author-btn.active {
+      background: linear-gradient(90deg, rgba(180, 58, 50, .16), rgba(59, 107, 86, .08));
+    }
+
+    .avatar {
+      width: 40px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      color: #fff7ec;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .author-name {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.18;
+    }
+
+    .author-tone {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .library-foot {
+      padding: 15px 16px;
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.55;
+      background: rgba(255, 255, 255, .3);
+    }
+
+    .desk {
+      padding: 22px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 18px;
+    }
+
+    .question-area {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 126px;
+      gap: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      resize: vertical;
+      border: 1px solid rgba(23, 23, 23, .16);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .56);
+      padding: 15px 16px;
+      color: var(--ink);
+      outline: 0;
+      line-height: 1.58;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    textarea:focus {
+      border-color: rgba(180, 58, 50, .54);
+      box-shadow: 0 0 0 4px rgba(180, 58, 50, .12);
+    }
+
+    .ask {
+      border: 1px solid rgba(87, 37, 29, .24);
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff9ee;
+      font-family: Arial, sans-serif;
+      font-weight: 800;
+    }
+
+    .ask:disabled {
+      cursor: wait;
+      opacity: .65;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+
+    .chip {
+      min-height: 38px;
+      border: 1px solid rgba(23, 23, 23, .15);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .42);
+      color: #423d36;
+      padding: 8px 13px;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.35;
+      max-width: min(100%, 360px);
+      white-space: normal;
+      text-align: left;
+    }
+
+    .answer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 236px;
+      gap: 20px;
+      border-top: 1px solid var(--line);
+      padding-top: 21px;
+    }
+
+    .manuscript {
+      min-width: 0;
+      border: 1px solid rgba(23, 23, 23, .11);
+      border-radius: 8px;
+      background:
+        linear-gradient(rgba(164, 111, 37, .08) 1px, transparent 1px),
+        rgba(255, 252, 246, .74);
+      background-size: 100% 34px;
+      padding: clamp(20px, 3vw, 34px);
+    }
+
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--red);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .rule {
+      width: 34px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: clamp(28px, 4vw, 52px);
+      line-height: 1.06;
+      letter-spacing: 0;
+    }
+
+    .block {
+      margin: 0 0 16px;
+      font-size: clamp(16px, 2vw, 20px);
+      line-height: 1.78;
+    }
+
+    .block strong { font-weight: 900; }
+
+    .core {
+      border-left: 4px solid var(--red);
+      padding: 8px 0 8px 15px;
+      margin: 18px 0 20px;
+      font-size: clamp(18px, 2.3vw, 26px);
+      line-height: 1.48;
+      font-weight: 900;
+    }
+
+    .source {
+      margin: 0;
+      color: #4e4942;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .side {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 14px;
+    }
+
+    .portrait {
+      position: relative;
+      min-height: 250px;
+      border: 1px solid rgba(23, 23, 23, .12);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--portrait, #34312d);
+    }
+
+    .portrait::after {
+      content: attr(data-initial);
+      position: absolute;
+      right: 18px;
+      bottom: 12px;
+      color: rgba(255, 250, 241, .92);
+      font-size: 98px;
+      font-weight: 900;
+      line-height: .82;
+    }
+
+    .profile {
+      border: 1px solid rgba(23, 23, 23, .12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .34);
+      padding: 16px;
+      font-family: Arial, sans-serif;
+    }
+
+    .profile h3 {
+      margin: 0 0 9px;
+      font-size: 15px;
+    }
+
+    .profile p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.72;
+    }
+
+    .error {
+      color: #8d2e28;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 940px) {
+      .shell { width: min(100% - 22px, 780px); padding-top: 18px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .stage { grid-template-columns: 1fr; }
+      .authors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .answer { grid-template-columns: 1fr; }
+      .side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .portrait { min-height: 210px; }
+    }
+
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 18px, 500px); }
+      .authors { grid-template-columns: 1fr; max-height: 330px; }
+      .desk { padding: 14px; }
+      .question-area { grid-template-columns: 1fr; }
+      .ask { min-height: 44px; }
+      .side { grid-template-columns: 1fr; }
+      .portrait { min-height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="seal" aria-hidden="true">E</div>
+        <div>
+          <h1>Eightfold Echo</h1>
+          <p class="subtitle">Ask your question. Hear it answered through eight literary temperaments.</p>
+        </div>
+      </div>
+      <div class="status"><span class="dot"></span><span id="statusText">Checking AI connection</span></div>
+    </header>
+
+    <section class="stage">
+      <aside class="library">
+        <div class="panel-head">
+          <h2 class="panel-title">Writers</h2>
+          <span class="count">8 voices</span>
+        </div>
+        <div class="authors" id="authors"></div>
+        <div class="library-foot">AI-generated responses based on public literary temperaments. Not original quotations or real positions of the writers.</div>
+      </aside>
+
+      <section class="desk">
+        <div class="question-area">
+          <textarea id="question" maxlength="1000" aria-label="Enter your question">How do I keep creating when I have no inspiration?</textarea>
+          <button class="ask" id="askBtn" type="button">Generate</button>
+        </div>
+
+        <div class="chips" id="chips"></div>
+
+        <article class="answer" aria-live="polite">
+          <div class="manuscript">
+            <div class="kicker"><span class="rule"></span><span id="kicker">Friedrich Nietzsche-style answer</span></div>
+            <h2 id="answerTitle">Begin Without Permission</h2>
+            <p class="block" id="direct"><strong>Direct answer:</strong>Enter a question and generate a response tailored to it.</p>
+            <p class="block" id="reason"><strong>Why:</strong>This area will show the judgment behind the answer.</p>
+            <p class="core" id="nextStep">Concrete next steps will appear here.</p>
+            <p class="source" id="source">Literary basis will appear here.</p>
+            <p class="error" id="errorBox" hidden></p>
+          </div>
+
+          <aside class="side">
+            <div class="portrait" id="portrait" data-initial="N"></div>
+            <div class="profile">
+              <h3 id="profileTitle">Friedrich Nietzsche's temperament</h3>
+              <p id="profileText">Strong-willed, radical, and impatient with self-betrayal; asks what would make you stronger and freer.</p>
+            </div>
+          </aside>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const writers = [
+      ["nietzsche", "Friedrich Nietzsche", "N", "Strong-willed, radical, break limits", "#7d3d35"],
+      ["hesse", "Hermann Hesse", "H", "Introspective, spiritual, self-healing", "#3b6b56"],
+      ["maugham", "W. Somerset Maugham", "M", "Real-minded, sharp, slightly cynical", "#6d4b38"],
+      ["kafka", "Franz Kafka", "K", "Absurd, oppressed, trapped inward", "#4a4658"],
+      ["camus", "Albert Camus", "C", "Absurd, optimistic, act firmly", "#355f8d"],
+      ["dostoevsky", "Fyodor Dostoevsky", "D", "Suffering, conscience, soul-searching", "#8f5a64"],
+      ["woolf", "Virginia Woolf", "W", "Independent, sensitive, pursue self", "#a46f25"],
+      ["orwell", "George Orwell", "O", "Concise, fact-oriented", "#505d68"]
+    ].map(([id, name, initial, tone, portrait]) => ({ id, name, initial, tone, portrait }));
+
+    const profiles = {
+      nietzsche: "Strong-willed, radical, and impatient with self-betrayal; asks what would make you stronger and freer.",
+      hesse: "Introspective, spiritual, and self-healing; listens for the inner path beneath outer confusion.",
+      maugham: "Real-minded, sharp, slightly cynical; attentive to desire, cost, self-deception, and consequences.",
+      kafka: "Absurd, oppressed, trapped inward; sensitive to invisible rules, guilt, waiting, and inner courts.",
+      camus: "Absurd, optimistic, and firm in action; refuses easy meaning but insists on dignity and choice.",
+      dostoevsky: "Suffering, conscience, and soul-searching; asks what your choice will do to your inner life.",
+      woolf: "Independent, sensitive, and searching for the self; protects inner space, perception, and dignity.",
+      orwell: "Concise and fact-oriented; clears language, names power, and tests claims against reality."
+    };
+
+    const examples = [
+      "How do I keep creating when I have no inspiration?",
+      "What should I do if the person I like does not like me back?",
+      "I feel ordinary, but I still want to write. Should I continue?",
+      "How can I stay committed to something long-term?",
+      "I am afraid of failure, so I keep delaying the start.",
+      "My family does not understand my choices. What should I do?",
+      "How do I stop overthinking and start moving again?",
+      "I want to become more disciplined. Where should I begin?"
+    ];
+
+    const authorsEl = document.querySelector("#authors");
+    const chipsEl = document.querySelector("#chips");
+    const questionEl = document.querySelector("#question");
+    const askBtn = document.querySelector("#askBtn");
+    const errorBox = document.querySelector("#errorBox");
+    let activeId = "nietzsche";
+
+    function renderAuthors() {
+      authorsEl.innerHTML = "";
+      writers.forEach(writer => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `author-btn${writer.id === activeId ? " active" : ""}`;
+        button.innerHTML = `
+          <span class="avatar" style="background:${writer.portrait}">${writer.initial}</span>
+          <span>
+            <span class="author-name">${writer.name}</span>
+            <span class="author-tone">${writer.tone}</span>
+          </span>
+          <span aria-hidden="true">&gt;</span>
+        `;
+        button.addEventListener("click", () => {
+          activeId = writer.id;
+          updateWriterMeta();
+          renderAuthors();
+        });
+        authorsEl.appendChild(button);
+      });
+    }
+
+    function renderChips() {
+      chipsEl.innerHTML = "";
+      examples.forEach(text => {
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        chip.type = "button";
+        chip.textContent = text;
+        chip.addEventListener("click", () => {
+          questionEl.value = text;
+          ask();
+        });
+        chipsEl.appendChild(chip);
+      });
+    }
+
+    function activeWriter() {
+      return writers.find(writer => writer.id === activeId) || writers[0];
+    }
+
+    function updateWriterMeta() {
+      const writer = activeWriter();
+      document.querySelector("#kicker").textContent = `${writer.name}-style answer`;
+      document.querySelector("#portrait").dataset.initial = writer.initial;
+      document.querySelector("#portrait").style.setProperty("--portrait", writer.portrait);
+      document.querySelector("#profileTitle").textContent = `${writer.name}'s temperament`;
+      document.querySelector("#profileText").textContent = profiles[writer.id];
+    }
+
+    async function ask() {
+      const question = questionEl.value.trim();
+      if (!question) {
+        showError("Please enter a specific question first.");
+        return;
+      }
+
+      askBtn.disabled = true;
+      askBtn.textContent = "Generating";
+      errorBox.hidden = true;
+      document.querySelector("#statusText").textContent = "AI is generating an answer";
+
+      try {
+        const response = await fetch("/api/answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ writerId: activeId, question })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Generation failed");
+        const answer = data.answer;
+        document.querySelector("#answerTitle").textContent = answer.title;
+        document.querySelector("#direct").innerHTML = `<strong>Direct answer:</strong> ${escapeHtml(answer.direct)}`;
+        document.querySelector("#reason").innerHTML = `<strong>Why:</strong> ${escapeHtml(answer.reason)}`;
+        document.querySelector("#nextStep").textContent = answer.nextStep;
+        document.querySelector("#source").textContent = answer.literaryBasis;
+        document.querySelector("#statusText").textContent = "AI answer generated";
+      } catch (error) {
+        showError(error.message);
+        document.querySelector("#statusText").textContent = "AI service is not ready";
+      } finally {
+        askBtn.disabled = false;
+        askBtn.textContent = "Generate";
+      }
+    }
+
+    async function checkConfig() {
+      try {
+        const response = await fetch("/api/config-status");
+        const data = await response.json();
+        if (data.hasApiKey) {
+          document.querySelector("#statusText").textContent = `AI connected - ${data.model}`;
+          return;
+        }
+        document.querySelector("#statusText").textContent = "API key not detected";
+        showError("OPENAI_API_KEY is not configured. In Netlify, check Project configuration -> Environment variables for OPENAI_API_KEY, OPENAI_MODEL, and OPENAI_BASE_URL, then redeploy.");
+      } catch (error) {
+        document.querySelector("#statusText").textContent = "Backend not connected";
+        showError("The backend service is not connected. Make sure the site is opened through its deployed URL, not as a local HTML file.");
+      }
+    }
+
+    function showError(message) {
+      errorBox.hidden = false;
+      errorBox.textContent = `Notice: ${message}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    renderAuthors();
+    renderChips();
+    updateWriterMeta();
+    askBtn.addEventListener("click", ask);
+    checkConfig();
+  </script>
+</body>
+</html>

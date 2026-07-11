@@ -1,0 +1,9 @@
+{
+  "name": "eightfold-echo-netlify",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eightfold Echo English AI Netlify version",
+  "engines": {
+    "node": ">=18"
+  }
+}
